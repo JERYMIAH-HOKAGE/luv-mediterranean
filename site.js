@@ -12,6 +12,7 @@
     burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     menu.classList.toggle('open', open);
     menu.inert = !open;
+    $('.site-head').classList.toggle('open', open);
     document.body.style.overflow = open ? 'hidden' : '';
   };
   burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
