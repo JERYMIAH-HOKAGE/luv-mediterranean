@@ -21,6 +21,30 @@
   });
   matchMedia('(min-width: 800px)').addEventListener('change', () => setMenu(false));
 
+  // Home hero slideshow
+  const slides = $('[data-slides]');
+  if (slides) {
+    const imgs = $$('img', slides), toggle = $('.slide-toggle');
+    let at = 0, timer;
+    const next = () => {
+      let to = at;
+      do { to = (to + 1) % imgs.length; } while (to !== at && !(imgs[to].complete && imgs[to].naturalWidth)); // skip photos still loading
+      imgs[at].classList.remove('on');
+      imgs[at = to].classList.add('on');
+    };
+    const play = on => {
+      clearInterval(timer);
+      if (on) timer = setInterval(() => document.hidden || next(), 5500);
+      toggle.classList.toggle('paused', !on);
+      toggle.setAttribute('aria-label', on ? 'Pause slideshow' : 'Play slideshow');
+    };
+    const load = () => imgs.forEach(i => { if (i.dataset.src) i.src = i.dataset.src; });
+    document.readyState === 'complete' ? load() : addEventListener('load', load);
+    toggle.addEventListener('click', () => play(toggle.classList.contains('paused')));
+    toggle.hidden = false;
+    play(!still);
+  }
+
   // Highlight the next market day, using Florida time
   const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
