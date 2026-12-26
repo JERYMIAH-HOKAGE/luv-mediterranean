@@ -61,31 +61,6 @@
     tag.hidden = false;
   });
 
-  // Reveal sections once
-  const seen = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
-  }), { rootMargin: '0px 0px -8% 0px' });
-  $$('.reveal').forEach(el => seen.observe(el));
-
-  // Tagline: words light up in reading order, the pan turns as you scroll
-  const line = $('[data-words]'), pan = $('[data-pan]');
-  if (line && !still) {
-    const words = $$('.w', line);
-    let queued = false;
-    const draw = () => {
-      queued = false;
-      const r = line.getBoundingClientRect(), vh = innerHeight;
-      const t = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.45)));
-      words.forEach((w, i) => { if (t * words.length > i) w.classList.add('on'); });
-      const p = pan.getBoundingClientRect();
-      if (p.bottom > -100 && p.top < vh + 100) pan.style.transform = `rotate(${((p.top + p.height / 2 - vh / 2) / vh * -40).toFixed(2)}deg)`;
-    };
-    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
-    addEventListener('scroll', queue, { passive: true });
-    addEventListener('resize', queue);
-    draw();
-  }
-
   // Contact form: fills in an email or a text for the visitor to send
   const form = $('#inquiry');
   if (!form) return;
